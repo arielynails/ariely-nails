@@ -39,7 +39,7 @@ export function HeroSection({
   photoAlt: string;
 }) {
   const ctaClass =
-    "hero-cta-shine relative mx-auto inline-flex min-h-12 w-full max-w-[17rem] items-center justify-center overflow-hidden rounded-xl px-6 text-base font-semibold text-white transition active:scale-[0.98] sm:w-auto sm:max-w-none sm:px-8";
+    "hero-cta-shine relative mx-auto inline-flex min-h-12 w-max max-w-full shrink-0 items-center justify-center overflow-hidden whitespace-nowrap rounded-xl px-5 text-sm font-semibold text-white transition active:scale-[0.98] sm:px-8 sm:text-base";
 
   return (
     <section className="safe-x overflow-hidden">
