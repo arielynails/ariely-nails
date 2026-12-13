@@ -114,7 +114,7 @@ export function SiteDialogProvider({ children }: { children: ReactNode }) {
               aria-labelledby={titleId}
               className="relative w-full max-w-md rounded-2xl border border-pink-muted bg-white/95 p-6 shadow-[0_20px_50px_rgba(232,121,169,0.2)] backdrop-blur-md"
             >
-              <p id={titleId} className="text-center text-sm leading-relaxed text-foreground">
+              <p id={titleId} className="text-center text-base leading-relaxed text-foreground sm:text-lg">
                 {request.message}
               </p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">

@@ -28,6 +28,7 @@ import {
   parseServiceOptionId,
 } from "@/lib/service-options";
 import type { Locale, Service, TimeSlot } from "@/lib/types";
+import { useSiteDialog } from "@/components/SiteDialog";
 import { touchBtnPrimaryClass, touchFieldClass, touchIconBtnClass } from "@/lib/ui-classes";
 
 const dateLocales = { pt: ptBR, en: enUS, es, fr };
@@ -35,6 +36,7 @@ const weekdayKeys = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 
 export function BookingSection({ services }: { services: Service[] }) {
   const t = useTranslations("booking");
+  const { alert: showAlert } = useSiteDialog();
   const locale = useLocale() as Locale;
   const dfLocale = dateLocales[locale] ?? ptBR;
 
@@ -56,7 +58,6 @@ export function BookingSection({ services }: { services: Service[] }) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [notes, setNotes] = useState("");
-  const [status, setStatus] = useState<"idle" | "ok" | "err">("idle");
   const [submitting, setSubmitting] = useState(false);
   const bookingPanelRef = useRef<HTMLDivElement>(null);
 
@@ -90,7 +91,6 @@ export function BookingSection({ services }: { services: Service[] }) {
   useEffect(() => {
     setSelectedDay(null);
     setSelectedSlot(null);
-    setStatus("idle");
   }, [serviceOptionId]);
 
   useEffect(() => {
@@ -144,7 +144,6 @@ export function BookingSection({ services }: { services: Service[] }) {
   function closePanel() {
     setSelectedDay(null);
     setSelectedSlot(null);
-    setStatus("idle");
   }
 
   async function onSubmit(e: React.FormEvent) {
@@ -152,7 +151,6 @@ export function BookingSection({ services }: { services: Service[] }) {
     if (!selectedSlot || !serviceOptionId) return;
     const { serviceId, variant } = parseServiceOptionId(serviceOptionId);
     setSubmitting(true);
-    setStatus("idle");
     try {
       const res = await fetch("/api/bookings", {
         method: "POST",
@@ -167,16 +165,18 @@ export function BookingSection({ services }: { services: Service[] }) {
           locale,
         }),
       });
-      setStatus(res.ok ? "ok" : "err");
       if (res.ok) {
         setName("");
         setPhone("");
         setNotes("");
         setSelectedSlot(null);
         await loadSlots();
+        await showAlert(t("success"));
+      } else {
+        await showAlert(t("error"));
       }
     } catch {
-      setStatus("err");
+      await showAlert(t("error"));
     } finally {
       setSubmitting(false);
     }
@@ -260,7 +260,6 @@ export function BookingSection({ services }: { services: Service[] }) {
                     onClick={() => {
                       setSelectedDay(key);
                       setSelectedSlot(null);
-                      setStatus("idle");
                     }}
                     className={[
                       "relative flex h-11 w-full flex-col items-center justify-center rounded-lg text-sm transition active:scale-95 md:h-10 md:text-sm",
@@ -374,15 +373,6 @@ export function BookingSection({ services }: { services: Service[] }) {
                 />
               </label>
             </div>
-
-            {status === "ok" && (
-              <p className="mt-3 rounded-lg bg-pink-soft px-3 py-2 text-xs text-pink-strong">
-                {t("success")}
-              </p>
-            )}
-            {status === "err" && (
-              <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{t("error")}</p>
-            )}
 
             <button
               type="submit"

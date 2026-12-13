@@ -49,7 +49,6 @@ export function AdminLogin() {
         >
           {t("login")}
         </button>
-        <p className="text-xs text-foreground/55">{t("supabaseHint")}</p>
       </form>
     </div>
   );

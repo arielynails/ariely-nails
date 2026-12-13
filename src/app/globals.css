@@ -283,7 +283,52 @@ textarea {
   }
 }
 
+.hero-cta-shine {
+  background: linear-gradient(
+    165deg,
+    #f9b8d4 0%,
+    var(--pink-strong) 42%,
+    #d4568f 100%
+  );
+  box-shadow:
+    0 6px 22px rgba(232, 121, 169, 0.5),
+    0 2px 8px rgba(212, 86, 143, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -2px 0 rgba(180, 60, 120, 0.25);
+}
+
+.hero-cta-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.35) 50%,
+    transparent 65%
+  );
+  background-size: 200% 100%;
+  animation: hero-cta-gleam 3.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes hero-cta-gleam {
+  0%,
+  100% {
+    background-position: 120% 0;
+  }
+  45% {
+    background-position: -20% 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .hero-cta-shine::after {
+    animation: none;
+    opacity: 0.35;
+  }
+
   .site-bg-mesh {
     animation: none;
     background-size: 100% 100%;
