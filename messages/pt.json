@@ -1,0 +1,138 @@
+{
+  "meta": {
+    "title": "Ariely Nails | Manicure e nail design",
+    "description": "Esmaltação, alongamento e nail art. Agende online."
+  },
+  "nav": {
+    "prices": "Preços",
+    "portfolio": "Trabalhos",
+    "colors": "Cores",
+    "about": "Sobre",
+    "book": "Agendar",
+    "location": "Como chegar",
+    "admin": "Painel",
+    "language": "Idioma",
+    "openMenu": "Abrir menu",
+    "closeMenu": "Fechar menu"
+  },
+  "hero": {
+    "title": "Ariely Nails",
+    "subtitle": "Manicure e alongamento com acabamento caprichado.",
+    "cta": "Agendar horário",
+    "photoAlt": "Trabalho de manicure Ariely Nails"
+  },
+  "prices": {
+    "title": "Serviços e valores",
+    "subtitle": "Valores por serviço. Manutenção e reforço variam conforme o seu modelo.",
+    "from": "a partir de",
+    "sessionDuration": "Duração do atendimento",
+    "wearDuration": "Dura na unha",
+    "maintenance": "Manutenção"
+  },
+  "portfolio": {
+    "title": "Trabalhos",
+    "subtitle": "Alguns modelos que já fiz.",
+    "empty": "Em breve mais fotos aqui."
+  },
+  "colors": {
+    "title": "Cores de esmalte",
+    "subtitle": "Frasco e como fica na unha.",
+    "polish": "Esmalte",
+    "onNails": "Na unha",
+    "empty": "As cores estão sendo cadastradas."
+  },
+  "about": {
+    "title": "Sobre a Ariely",
+    "bio": "Sou brasileira e trabalho com manicure e nail design, com curso profissionalizante. Gosto de atender com calma, higiene e cuidado no acabamento.",
+    "whatsapp": "WhatsApp",
+    "contact": "Contato",
+    "location": "Endereço",
+    "addressLine1": "Calle Gral. Ros de Olano esq. Calle Francisco Verdú, 30, 1.º",
+    "addressLine2": "03010 Alicante, Alicante, Espanha",
+    "locationHint": "Piso 1 — paredes e porta cinzentas.",
+    "openMaps": "Abrir no Google Maps"
+  },
+  "booking": {
+    "title": "Agendar",
+    "subtitle": "Escolha o dia no calendário e preencha seus dados.",
+    "service": "Serviço",
+    "date": "Dia",
+    "time": "Horário",
+    "timePlaceholder": "Selecione o horário",
+    "name": "Nome",
+    "phone": "WhatsApp ou telefone",
+    "notes": "Observações (opcional)",
+    "submit": "Pedir agendamento",
+    "success": "Recebemos seu pedido. A Ariely confirma pelo WhatsApp.",
+    "error": "Não deu para reservar esse horário. Tente outro.",
+    "noSlots": "Sem horários neste dia.",
+    "horizon": "Agendamento até 30 dias à frente.",
+    "pickDay": "Toque em um dia rosa no calendário.",
+    "calendarHint": "Dias em rosa têm horário livre.",
+    "pickService": "Escolha o serviço primeiro. Os horários mudam conforme a duração.",
+    "selectedDate": "Data escolhida",
+    "close": "Fechar",
+    "prevMonth": "Mês anterior",
+    "nextMonth": "Próximo mês",
+    "loading": "Carregando horários...",
+    "weekdays": {
+      "mon": "seg",
+      "tue": "ter",
+      "wed": "qua",
+      "thu": "qui",
+      "fri": "sex",
+      "sat": "sáb",
+      "sun": "dom"
+    }
+  },
+  "dialog": {
+    "ok": "OK",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar"
+  },
+  "footer": {
+    "rights": "Todos os direitos reservados.",
+    "addressTitle": "Onde ficamos",
+    "address": "Calle Gral. Ros de Olano esq. Calle Francisco Verdú, 30, 1.º — 03010 Alicante",
+    "addressHint": "Piso 1, paredes e porta cinzentas.",
+    "openMaps": "Ver no mapa"
+  },
+  "admin": {
+    "loginTitle": "Painel Ariely Nails",
+    "password": "Senha",
+    "login": "Entrar",
+    "logout": "Sair",
+    "services": "Serviços",
+    "portfolio": "Portfólio",
+    "polishes": "Esmaltes",
+    "schedule": "Agenda",
+    "appointments": "Agendamentos",
+    "add": "Adicionar",
+    "save": "Salvar",
+    "delete": "Excluir",
+    "serviceName": "Nome do serviço",
+    "priceEuro": "Valor (€)",
+    "colorName": "Nome da cor",
+    "duration": "Duração do atendimento (horas)",
+    "wearDuration": "Prazo na unha (ex.: 2–3 semanas)",
+    "maintenanceSection": "Manutenção (subserviço)",
+    "maintenanceEnabled": "Oferece manutenção deste serviço",
+    "maintenancePrice": "Valor da manutenção (€)",
+    "maintenanceDuration": "Duração da manutenção (horas)",
+    "confirmDeleteService": "Excluir este serviço? Ele some do site.",
+    "confirmDeleteColor": "Excluir esta cor?",
+    "confirmDeletePhoto": "Excluir esta foto do portfólio?",
+    "confirmDeleteAppointment": "Remover este agendamento? O horário volta a ficar livre para clientes.",
+    "noAppointments": "Nenhum agendamento ativo.",
+    "confirmAppointment": "Confirmar",
+    "removeAppointment": "Remover agendamento",
+    "statusPending": "Pendente",
+    "statusConfirmed": "Confirmado",
+    "appointmentService": "Serviço",
+    "polishBottle": "Foto do esmalte",
+    "polishNail": "Foto na unha",
+    "supabaseHint": "Configure o Supabase em .env.local e aplique as migrations para persistir alterações.",
+    "scheduleSaved": "Horários salvos.",
+    "dayBlocked": "Dia bloqueado para agendamento."
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "ariely-nails-telegram",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node index.mjs"
+  },
+  "dependencies": {
+    "telegraf": "^4.16.3"
+  }
+}

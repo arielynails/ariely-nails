@@ -1,0 +1,138 @@
+{
+  "meta": {
+    "title": "Ariely Nails | Manicure and nail design",
+    "description": "Polish, extensions and nail art. Book online."
+  },
+  "nav": {
+    "prices": "Prices",
+    "portfolio": "Gallery",
+    "colors": "Colors",
+    "about": "About",
+    "book": "Book",
+    "location": "Directions",
+    "admin": "Admin",
+    "language": "Language",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "hero": {
+    "title": "Ariely Nails",
+    "subtitle": "Manicure and extensions with a neat finish.",
+    "cta": "Book a time",
+    "photoAlt": "Ariely Nails manicure work"
+  },
+  "prices": {
+    "title": "Services and prices",
+    "subtitle": "Price per service. Maintenance and fill depend on your nails.",
+    "from": "from",
+    "sessionDuration": "Appointment length",
+    "wearDuration": "Lasts on nails",
+    "maintenance": "Maintenance"
+  },
+  "portfolio": {
+    "title": "Work",
+    "subtitle": "A few sets I've done.",
+    "empty": "More photos soon."
+  },
+  "colors": {
+    "title": "Polish colours",
+    "subtitle": "Bottle and how it looks on the nail.",
+    "polish": "Bottle",
+    "onNails": "On nails",
+    "empty": "Colours are being added."
+  },
+  "about": {
+    "title": "About Ariely",
+    "bio": "I'm from Brazil and trained in manicure and nail design. I like to take my time, keep things hygienic, and finish the details properly.",
+    "whatsapp": "WhatsApp",
+    "contact": "Contact",
+    "location": "Address",
+    "addressLine1": "Calle Gral. Ros de Olano corner Calle Francisco Verdú, 30, 1st floor",
+    "addressLine2": "03010 Alicante, Alicante, Spain",
+    "locationHint": "1st floor — grey walls and grey door.",
+    "openMaps": "Open in Google Maps"
+  },
+  "booking": {
+    "title": "Book",
+    "subtitle": "Pick a day on the calendar and fill in your details.",
+    "service": "Service",
+    "date": "Day",
+    "time": "Time",
+    "timePlaceholder": "Select a time",
+    "name": "Name",
+    "phone": "WhatsApp or phone",
+    "notes": "Notes (optional)",
+    "submit": "Request appointment",
+    "success": "We got your request. Ariely will confirm on WhatsApp.",
+    "error": "That time couldn't be booked. Try another.",
+    "noSlots": "No times on this day.",
+    "horizon": "Book up to 30 days ahead.",
+    "pickDay": "Tap a pink day on the calendar.",
+    "calendarHint": "Pink days have free times.",
+    "pickService": "Choose a service first. Times depend on how long it takes.",
+    "selectedDate": "Selected date",
+    "close": "Close",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "loading": "Loading times...",
+    "weekdays": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    }
+  },
+  "dialog": {
+    "ok": "OK",
+    "cancel": "Cancel",
+    "confirm": "Confirm"
+  },
+  "footer": {
+    "rights": "All rights reserved.",
+    "addressTitle": "Find us",
+    "address": "Calle Gral. Ros de Olano corner Calle Francisco Verdú, 30, 1st floor — 03010 Alicante",
+    "addressHint": "1st floor, grey walls and grey door.",
+    "openMaps": "View on map"
+  },
+  "admin": {
+    "loginTitle": "Ariely Nails dashboard",
+    "password": "Password",
+    "login": "Sign in",
+    "logout": "Sign out",
+    "services": "Services",
+    "portfolio": "Portfolio",
+    "polishes": "Polishes",
+    "schedule": "Schedule",
+    "appointments": "Appointments",
+    "add": "Add",
+    "save": "Save",
+    "delete": "Delete",
+    "serviceName": "Service name",
+    "priceEuro": "Price (€)",
+    "colorName": "Colour name",
+    "duration": "Appointment duration (hours)",
+    "wearDuration": "Wear time (e.g. 2–3 weeks)",
+    "maintenanceSection": "Maintenance (add-on)",
+    "maintenanceEnabled": "Offer maintenance for this service",
+    "maintenancePrice": "Maintenance price (€)",
+    "maintenanceDuration": "Maintenance duration (hours)",
+    "confirmDeleteService": "Delete this service? It will be hidden on the site.",
+    "confirmDeleteColor": "Delete this colour?",
+    "confirmDeletePhoto": "Remove this photo from the portfolio?",
+    "confirmDeleteAppointment": "Remove this appointment? The time slot will be free again.",
+    "noAppointments": "No active appointments.",
+    "confirmAppointment": "Confirm",
+    "removeAppointment": "Remove appointment",
+    "statusPending": "Pending",
+    "statusConfirmed": "Confirmed",
+    "appointmentService": "Service",
+    "polishBottle": "Polish bottle photo",
+    "polishNail": "Nails photo",
+    "supabaseHint": "Set Supabase in .env.local and run migrations to persist changes.",
+    "scheduleSaved": "Schedule saved.",
+    "dayBlocked": "Day blocked for bookings."
+  }
+}

@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ariely Nails
 
-## Getting Started
+Site portfólio + preços + cartela de esmaltes + agendamento online (30 dias), com suporte a **Português, Inglês, Espanhol e Francês** (detecção automática do navegador e seletor manual).
 
-First, run the development server:
+## Desenvolvimento local
 
 ```bash
+npm install
+cp env.template .env.local
+# Edite .env.local quando o Supabase estiver linkado
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abra [http://localhost:3000](http://localhost:3000). Sem Supabase, os **preços** usam dados embutidos; **agendamento** e **painel** precisam do banco.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Supabase (CLI)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Quando fizer login na conta correta:
 
-## Learn More
+```bash
+npx supabase login
+npx supabase link --project-ref SEU_REF
+npx supabase db push --remote --yes
+```
 
-To learn more about Next.js, take a look at the following resources:
+No Dashboard, crie buckets públicos (ou com política de leitura pública):
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `portfolio` — fotos de trabalhos
+- `polishes` — frasco e unha pintada
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Preencha em `.env.local`:
 
-## Deploy on Vercel
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY` (somente servidor)
+- `ADMIN_PASSWORD` — acesso ao painel `/admin`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Painel admin
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `/admin` — serviços/preços, horários semanais, lista de agendamentos
+- Login com `ADMIN_PASSWORD` (depois podemos migrar para Supabase Auth)
+
+## Telegram
+
+Novos agendamentos disparam mensagem via API do Telegram se `TELEGRAM_BOT_TOKEN` e `TELEGRAM_CHAT_IDS` estiverem configurados.
+
+Para descobrir o `chat_id` de vocês dois:
+
+```bash
+cd telegram-bot
+npm install
+set TELEGRAM_BOT_TOKEN=seu_token
+npm start
+```
+
+Envie `/start` ao bot no Telegram e copie os IDs para `TELEGRAM_CHAT_IDS` (separados por vírgula).
+
+## Estrutura
+
+- `src/app/[locale]/` — site público
+- `src/app/api/` — disponibilidade, reservas, admin
+- `supabase/migrations/` — schema PostgreSQL + preços iniciais
+- `public/ariely-portrait.jpg` — foto da Ariely
+
+## Contato no site
+
+WhatsApp: [+34 603 854 786](https://wa.me/34603854786)
