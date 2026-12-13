@@ -1,11 +1,11 @@
 import Image from "next/image";
 
 const SIZES = {
-  md: "h-56 w-56",
-  lg: "h-64 w-64 sm:h-72 sm:w-72",
+  md: "w-48 max-w-full aspect-[3/4] sm:w-52",
+  lg: "w-56 max-w-full aspect-[3/4] sm:w-64 md:w-72",
 } as const;
 
-/** Avatar circular — enquadramento mais aberto (rosto e cabelo visíveis). */
+/** Foto retangular (formato retrato), alinhada ao hero. */
 export function ArielyPortrait({
   size = "lg",
   priority,
@@ -15,16 +15,15 @@ export function ArielyPortrait({
 }) {
   return (
     <div
-      className={`relative mx-auto shrink-0 overflow-hidden rounded-full bg-pink-soft shadow-[0_4px_24px_rgba(232,121,169,0.15)] ring-2 ring-pink-muted ${SIZES[size]}`}
-      style={{ clipPath: "circle(50% at 50% 50%)" }}
+      className={`relative mx-auto shrink-0 overflow-hidden rounded-xl bg-pink-soft shadow-[0_8px_28px_rgba(232,121,169,0.18)] ring-1 ring-pink-muted/60 ${SIZES[size]}`}
     >
       <Image
         src="/ariely-portrait.jpg"
         alt="Ariely"
         fill
         priority={priority}
-        sizes={size === "lg" ? "288px" : "224px"}
-        className="object-contain object-center"
+        sizes={size === "lg" ? "(max-width: 640px) 224px, 288px" : "208px"}
+        className="object-cover object-[50%_18%]"
       />
     </div>
   );
