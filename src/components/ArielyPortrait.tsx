@@ -5,7 +5,7 @@ const SIZES = {
   lg: "h-64 w-64 sm:h-72 sm:w-72",
 } as const;
 
-/** Avatar circular: recorte limpo (sem transform) + rosto e ombros. */
+/** Avatar circular — enquadramento mais aberto (rosto e cabelo visíveis). */
 export function ArielyPortrait({
   size = "lg",
   priority,
@@ -24,7 +24,7 @@ export function ArielyPortrait({
         fill
         priority={priority}
         sizes={size === "lg" ? "288px" : "224px"}
-        className="object-cover object-[50%_24%]"
+        className="object-contain object-center"
       />
     </div>
   );
