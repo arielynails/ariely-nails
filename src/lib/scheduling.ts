@@ -17,8 +17,8 @@ import type {
 } from "@/lib/types";
 
 const BOOKING_HORIZON_DAYS = 30;
-/** Inícios possíveis a cada hora (desde que o serviço caiba no expediente). */
-const SLOT_STEP_MINUTES = 60;
+/** Inícios a cada 30 min (permite serviços de 1:30, 2:30, etc.). */
+const SLOT_STEP_MINUTES = 30;
 
 function parseTimeOnDate(date: Date, time: string): Date {
   const [h, m] = time.split(":").map(Number);
@@ -104,6 +104,16 @@ function freeGaps(
   return gaps;
 }
 
+function alignToStep(date: Date, stepMinutes: number): Date {
+  const d = new Date(date);
+  d.setSeconds(0, 0);
+  d.setMilliseconds(0);
+  const total = d.getHours() * 60 + d.getMinutes();
+  const aligned = Math.ceil(total / stepMinutes) * stepMinutes;
+  d.setHours(Math.floor(aligned / 60), aligned % 60, 0, 0);
+  return d;
+}
+
 function addCandidatesInRange(
   candidates: Map<number, Date>,
   rangeStart: Date,
@@ -112,14 +122,9 @@ function addCandidatesInRange(
   windowEnd: Date,
   stepMinutes: number
 ) {
-  let cursor = new Date(rangeStart);
-  cursor.setSeconds(0, 0);
-  if (cursor.getMinutes() !== 0) {
-    cursor = addMinutes(cursor, 60 - cursor.getMinutes());
-  }
+  let cursor = alignToStep(rangeStart, stepMinutes);
   if (isBefore(cursor, rangeStart)) {
-    cursor = new Date(rangeStart);
-    cursor.setSeconds(0, 0);
+    cursor = addMinutes(cursor, stepMinutes);
   }
 
   for (; ; cursor = addMinutes(cursor, stepMinutes)) {

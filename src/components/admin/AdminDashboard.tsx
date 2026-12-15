@@ -5,6 +5,13 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { PolishesAdminTab, PortfolioAdminTab } from "@/components/admin/MediaAdminTabs";
 import { useSiteDialog } from "@/components/SiteDialog";
+import {
+  formatDurationInput,
+  formatEuroInput,
+  parseDurationInput,
+  parseEuroInput,
+  snapDurationMinutes,
+} from "@/lib/admin/field-format";
 import { localizedFromString, pickLocalized } from "@/lib/i18n/localized";
 import { bookingOptionLabel } from "@/lib/service-options";
 import type { Service } from "@/lib/types";
@@ -79,6 +86,9 @@ export function AdminDashboard() {
             maintenanceEnabled: t("maintenanceEnabled"),
             maintenancePrice: t("maintenancePrice"),
             maintenanceDuration: t("maintenanceDuration"),
+            durationHint: t("durationHint"),
+            savedOk: t("savedOk"),
+            saveError: t("saveError"),
             confirmDelete: t("confirmDeleteService"),
           }}
           onOffline={setOffline}
@@ -158,11 +168,14 @@ function ServicesTab({
     maintenanceEnabled: string;
     maintenancePrice: string;
     maintenanceDuration: string;
+    durationHint: string;
+    savedOk: string;
+    saveError: string;
     confirmDelete: string;
   };
   onOffline: (v: boolean) => void;
 }) {
-  const { confirm } = useSiteDialog();
+  const { confirm, alert } = useSiteDialog();
   const [services, setServices] = useState<ServiceRow[]>([]);
 
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -186,11 +199,16 @@ function ServicesTab({
 
   async function addService() {
     const title = localizedFromString("Novo serviço");
-    await fetch("/api/admin/services", {
+    const res = await fetch("/api/admin/services", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, price_cents: 1500 }),
+      body: JSON.stringify({ title, price_cents: 1500, duration_minutes: 180 }),
     });
+    if (!res.ok) {
+      await alert(labels.saveError);
+      return;
+    }
+    await alert(labels.savedOk);
     load();
   }
 
@@ -209,7 +227,7 @@ function ServicesTab({
     const price_cents = Math.round(payload.priceEuro * 100);
     const title = localizedFromString(payload.name);
     const wearTrim = payload.wearDurationText.trim();
-    await fetch("/api/admin/services", {
+    const res = await fetch("/api/admin/services", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -229,6 +247,11 @@ function ServicesTab({
             : null,
       }),
     });
+    if (!res.ok) {
+      await alert(labels.saveError);
+      return;
+    }
+    await alert(labels.savedOk);
     load();
   }
 
@@ -288,6 +311,7 @@ function ServiceEditor({
     maintenanceEnabled: string;
     maintenancePrice: string;
     maintenanceDuration: string;
+    durationHint: string;
   };
   onSave: (
     id: string,
@@ -304,53 +328,77 @@ function ServiceEditor({
   onDelete: (id: string) => void;
 }) {
   const [name, setName] = useState(() => pickLocalized(row.title, "pt"));
-  const [priceEuro, setPriceEuro] = useState(() => (row.price_cents / 100).toFixed(2));
-  const [durationHours, setDurationHours] = useState(() =>
-    String((row.duration_minutes ?? 180) / 60)
+  const [priceEuro, setPriceEuro] = useState(() =>
+    formatEuroInput(row.price_cents / 100)
+  );
+  const [durationText, setDurationText] = useState(() =>
+    formatDurationInput(row.duration_minutes ?? 180)
   );
   const [wearDuration, setWearDuration] = useState(() =>
     row.wear_duration ? pickLocalized(row.wear_duration, "pt") : ""
   );
   const [maintenanceOn, setMaintenanceOn] = useState(() => Boolean(row.maintenance_enabled));
   const [maintPriceEuro, setMaintPriceEuro] = useState(() =>
-    row.maintenance_price_cents != null ? (row.maintenance_price_cents / 100).toFixed(2) : ""
+    row.maintenance_price_cents != null
+      ? formatEuroInput(row.maintenance_price_cents / 100)
+      : ""
   );
-  const [maintDurationHours, setMaintDurationHours] = useState(() =>
+  const [maintDurationText, setMaintDurationText] = useState(() =>
     row.maintenance_duration_minutes != null
-      ? String(row.maintenance_duration_minutes / 60)
-      : "1"
+      ? formatDurationInput(row.maintenance_duration_minutes)
+      : "1:00"
   );
 
   useEffect(() => {
     setName(pickLocalized(row.title, "pt"));
-    setPriceEuro((row.price_cents / 100).toFixed(2));
-    setDurationHours(String((row.duration_minutes ?? 180) / 60));
+    setPriceEuro(formatEuroInput(row.price_cents / 100));
+    setDurationText(formatDurationInput(row.duration_minutes ?? 180));
     setWearDuration(row.wear_duration ? pickLocalized(row.wear_duration, "pt") : "");
     setMaintenanceOn(Boolean(row.maintenance_enabled));
     setMaintPriceEuro(
-      row.maintenance_price_cents != null ? (row.maintenance_price_cents / 100).toFixed(2) : ""
+      row.maintenance_price_cents != null
+        ? formatEuroInput(row.maintenance_price_cents / 100)
+        : ""
     );
-    setMaintDurationHours(
+    setMaintDurationText(
       row.maintenance_duration_minutes != null
-        ? String(row.maintenance_duration_minutes / 60)
-        : "1"
+        ? formatDurationInput(row.maintenance_duration_minutes)
+        : "1:00"
     );
   }, [row]);
 
   function handleSave() {
-    const durationMinutes = Math.round((parseFloat(durationHours) || 3) * 60);
+    const durationMinutes = snapDurationMinutes(parseDurationInput(durationText) || 180);
     const maintenanceDurationMinutes = maintenanceOn
-      ? Math.round((parseFloat(maintDurationHours) || 1) * 60)
+      ? snapDurationMinutes(parseDurationInput(maintDurationText) || 60)
       : null;
     onSave(row.id, {
       name,
-      priceEuro: parseFloat(priceEuro) || 0,
+      priceEuro: parseEuroInput(priceEuro),
       durationMinutes,
       wearDurationText: wearDuration,
       maintenanceEnabled: maintenanceOn,
-      maintenancePriceEuro: maintenanceOn ? parseFloat(maintPriceEuro) || 0 : null,
+      maintenancePriceEuro: maintenanceOn ? parseEuroInput(maintPriceEuro) : null,
       maintenanceDurationMinutes,
     });
+  }
+
+  function blurDuration() {
+    setDurationText(formatDurationInput(snapDurationMinutes(parseDurationInput(durationText) || 180)));
+  }
+
+  function blurMaintDuration() {
+    setMaintDurationText(
+      formatDurationInput(snapDurationMinutes(parseDurationInput(maintDurationText) || 60))
+    );
+  }
+
+  function blurPrice() {
+    setPriceEuro(formatEuroInput(parseEuroInput(priceEuro)));
+  }
+
+  function blurMaintPrice() {
+    setMaintPriceEuro(formatEuroInput(parseEuroInput(maintPriceEuro)));
   }
 
   return (
@@ -367,23 +415,25 @@ function ServiceEditor({
         <label className="grid gap-1 text-sm">
           <span className="font-medium">{labels.priceEuro}</span>
           <input
-            type="number"
-            min={0}
-            step={0.5}
+            type="text"
+            inputMode="decimal"
             className="rounded-lg border border-pink-muted px-3 py-2"
             value={priceEuro}
+            placeholder="15,00"
             onChange={(e) => setPriceEuro(e.target.value)}
+            onBlur={blurPrice}
           />
         </label>
         <label className="grid gap-1 text-sm">
           <span className="font-medium">{labels.duration}</span>
           <input
-            type="number"
-            min={0.25}
-            step={0.25}
+            type="text"
+            inputMode="numeric"
             className="rounded-lg border border-pink-muted px-3 py-2"
-            value={durationHours}
-            onChange={(e) => setDurationHours(e.target.value)}
+            value={durationText}
+            placeholder={labels.durationHint}
+            onChange={(e) => setDurationText(e.target.value)}
+            onBlur={blurDuration}
           />
         </label>
       </div>
@@ -412,23 +462,25 @@ function ServiceEditor({
             <label className="grid gap-1 text-sm">
               <span className="font-medium">{labels.maintenancePrice}</span>
               <input
-                type="number"
-                min={0}
-                step={0.5}
+                type="text"
+                inputMode="decimal"
                 className="rounded-lg border border-pink-muted px-3 py-2"
                 value={maintPriceEuro}
+                placeholder="15,00"
                 onChange={(e) => setMaintPriceEuro(e.target.value)}
+                onBlur={blurMaintPrice}
               />
             </label>
             <label className="grid gap-1 text-sm">
               <span className="font-medium">{labels.maintenanceDuration}</span>
               <input
-                type="number"
-                min={0.25}
-                step={0.25}
+                type="text"
+                inputMode="numeric"
                 className="rounded-lg border border-pink-muted px-3 py-2"
-                value={maintDurationHours}
-                onChange={(e) => setMaintDurationHours(e.target.value)}
+                value={maintDurationText}
+                placeholder="1:00"
+                onChange={(e) => setMaintDurationText(e.target.value)}
+                onBlur={blurMaintDuration}
               />
             </label>
           </div>
@@ -474,12 +526,17 @@ function ScheduleTab({ onOffline }: { onOffline: (v: boolean) => void }) {
   const [blockDate, setBlockDate] = useState("");
 
   async function save() {
-    await fetch("/api/admin/schedule", {
+    const res = await fetch("/api/admin/schedule", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ weekly }),
     });
+    if (!res.ok) {
+      await alert(t("saveError"));
+      return;
+    }
     await alert(t("scheduleSaved"));
+    load();
   }
 
   async function blockDay() {
@@ -548,7 +605,7 @@ function ScheduleTab({ onOffline }: { onOffline: (v: boolean) => void }) {
         onClick={save}
         className="w-fit rounded-xl bg-rose-deep px-4 py-2 text-sm font-semibold text-white"
       >
-        Salvar
+        {t("save")}
       </button>
 
       <div className="rounded-2xl border border-dashed border-blush bg-card/50 p-4 sm:max-w-xl">

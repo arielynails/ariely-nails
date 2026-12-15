@@ -61,6 +61,7 @@ function PortfolioRow({
 
 export function PortfolioAdminTab({ onOffline }: { onOffline: (v: boolean) => void }) {
   const t = useTranslations("admin");
+  const { alert } = useSiteDialog();
   const [items, setItems] = useState<{ id: string; image_path: string }[]>([]);
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
@@ -81,12 +82,17 @@ export function PortfolioAdminTab({ onOffline }: { onOffline: (v: boolean) => vo
     setBusy(true);
     try {
       const path = await uploadFile("portfolio", file);
-      await fetch("/api/admin/portfolio", {
+      const res = await fetch("/api/admin/portfolio", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ image_path: path }),
       });
+      if (!res.ok) {
+        await alert(t("saveError"));
+        return;
+      }
       setFile(null);
+      await alert(t("savedOk"));
       load();
     } finally {
       setBusy(false);
@@ -130,7 +136,7 @@ type PolishRow = {
 
 export function PolishesAdminTab({ onOffline }: { onOffline: (v: boolean) => void }) {
   const t = useTranslations("admin");
-  const { confirm } = useSiteDialog();
+  const { confirm, alert } = useSiteDialog();
   const [items, setItems] = useState<PolishRow[]>([]);
   const [colorName, setColorName] = useState("");
   const [polishFile, setPolishFile] = useState<File | null>(null);
@@ -154,7 +160,7 @@ export function PolishesAdminTab({ onOffline }: { onOffline: (v: boolean) => voi
     try {
       const polish_path = await uploadFile("polishes", polishFile);
       const nail_path = await uploadFile("polishes", nailFile);
-      await fetch("/api/admin/polishes", {
+      const res = await fetch("/api/admin/polishes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -163,9 +169,14 @@ export function PolishesAdminTab({ onOffline }: { onOffline: (v: boolean) => voi
           nail_image_path: nail_path,
         }),
       });
+      if (!res.ok) {
+        await alert(t("saveError"));
+        return;
+      }
       setColorName("");
       setPolishFile(null);
       setNailFile(null);
+      await alert(t("savedOk"));
       load();
     } finally {
       setBusy(false);
@@ -174,11 +185,16 @@ export function PolishesAdminTab({ onOffline }: { onOffline: (v: boolean) => voi
 
   async function saveName(id: string, name: string) {
     if (!name.trim()) return;
-    await fetch("/api/admin/polishes", {
+    const res = await fetch("/api/admin/polishes", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id, name: name.trim() }),
     });
+    if (!res.ok) {
+      await alert(t("saveError"));
+      return;
+    }
+    await alert(t("savedOk"));
     load();
   }
 

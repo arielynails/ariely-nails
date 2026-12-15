@@ -13,11 +13,24 @@ const localizedSchema = z.object({
 const serviceSchema = z.object({
   title: localizedSchema,
   price_cents: z.number().int().min(0),
-  duration_minutes: z.number().int().min(15).max(600).optional(),
+  duration_minutes: z
+    .number()
+    .int()
+    .min(15)
+    .max(600)
+    .refine((n) => n % 15 === 0, { message: "duration_step" })
+    .optional(),
   wear_duration: localizedSchema.nullable().optional(),
   maintenance_enabled: z.boolean().optional(),
   maintenance_price_cents: z.number().int().min(0).nullable().optional(),
-  maintenance_duration_minutes: z.number().int().min(15).max(600).nullable().optional(),
+  maintenance_duration_minutes: z
+    .number()
+    .int()
+    .min(15)
+    .max(600)
+    .refine((n) => n % 15 === 0, { message: "duration_step" })
+    .nullable()
+    .optional(),
   sort_order: z.number().int().optional(),
 });
 
@@ -102,7 +115,13 @@ export async function PATCH(request: Request) {
     if (t.success) updates.title = t.data;
   }
   if (typeof json.price_cents === "number") updates.price_cents = json.price_cents;
-  if (typeof json.duration_minutes === "number") updates.duration_minutes = json.duration_minutes;
+  if (typeof json.duration_minutes === "number") {
+    const d = json.duration_minutes;
+    if (d % 15 !== 0 || d < 15 || d > 600) {
+      return NextResponse.json({ error: "invalid_duration" }, { status: 400 });
+    }
+    updates.duration_minutes = d;
+  }
   if (json.wear_duration === null) updates.wear_duration = null;
   else if (json.wear_duration) {
     const w = localizedSchema.safeParse(json.wear_duration);
@@ -117,7 +136,11 @@ export async function PATCH(request: Request) {
   }
   if (json.maintenance_duration_minutes === null) updates.maintenance_duration_minutes = null;
   else if (typeof json.maintenance_duration_minutes === "number") {
-    updates.maintenance_duration_minutes = json.maintenance_duration_minutes;
+    const d = json.maintenance_duration_minutes;
+    if (d % 15 !== 0 || d < 15 || d > 600) {
+      return NextResponse.json({ error: "invalid_duration" }, { status: 400 });
+    }
+    updates.maintenance_duration_minutes = d;
   }
   if (typeof json.is_active === "boolean") updates.is_active = json.is_active;
 

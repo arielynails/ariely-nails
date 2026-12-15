@@ -33,18 +33,27 @@ export async function PUT(request: Request) {
   }
 
   for (const row of body.weekly) {
-    await supabase
-      .from("weekly_availability")
-      .upsert(
-        {
-          day_of_week: row.day_of_week,
-          start_time: row.start_time,
-          end_time: row.end_time,
-          slot_minutes: row.slot_minutes,
-          is_open: row.is_open,
-        },
-        { onConflict: "day_of_week" }
-      );
+    const start =
+      typeof row.start_time === "string" && row.start_time.length === 5
+        ? `${row.start_time}:00`
+        : row.start_time;
+    const end =
+      typeof row.end_time === "string" && row.end_time.length === 5
+        ? `${row.end_time}:00`
+        : row.end_time;
+    const { error } = await supabase.from("weekly_availability").upsert(
+      {
+        day_of_week: row.day_of_week,
+        start_time: start,
+        end_time: end,
+        slot_minutes: row.slot_minutes ?? 30,
+        is_open: row.is_open,
+      },
+      { onConflict: "day_of_week" }
+    );
+    if (error) {
+      return NextResponse.json({ error: "db", detail: error.message }, { status: 500 });
+    }
   }
 
   return NextResponse.json({ ok: true });
