@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
 
 export const metadata: Metadata = {
-  title: "Ariely Nails",
-  description: "Portfolio e agendamento",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://arielynails.com"
+  ),
   applicationName: "Ariely Nails",
   appleWebApp: {
     capable: true,
