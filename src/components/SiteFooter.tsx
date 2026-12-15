@@ -1,7 +1,7 @@
 "use client";
 
-import { Instagram } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { InstagramIcon } from "@/components/InstagramIcon";
 import {
   INSTAGRAM_HANDLE,
   INSTAGRAM_URL,
@@ -46,7 +46,7 @@ export function SiteFooter() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 font-medium text-pink-strong hover:underline md:justify-end"
             >
-              <Instagram size={16} className="shrink-0" />
+              <InstagramIcon size={16} className="shrink-0" />
               {t("instagram")} @{INSTAGRAM_HANDLE}
             </a>
             <p>

@@ -1,5 +1,6 @@
-import { Instagram, MapPin, MessageCircle, Phone } from "lucide-react";
+import { MapPin, MessageCircle, Phone } from "lucide-react";
 import { ArielyPortrait } from "@/components/ArielyPortrait";
+import { InstagramIcon } from "@/components/InstagramIcon";
 import {
   INSTAGRAM_HANDLE,
   INSTAGRAM_URL,
@@ -65,7 +66,7 @@ export function AboutSection({
                 rel="noopener noreferrer"
                 className="mt-2 inline-flex items-center gap-2 text-base font-medium text-pink-strong hover:underline"
               >
-                <Instagram size={20} />
+                <InstagramIcon size={20} />
                 @{INSTAGRAM_HANDLE}
               </a>
               <a
@@ -74,7 +75,7 @@ export function AboutSection({
                 rel="noopener noreferrer"
                 className={`${contactActionBtn} mt-3`}
               >
-                <Instagram size={18} />
+                <InstagramIcon size={18} />
                 {followInstagramLabel}
               </a>
             </div>
