@@ -50,7 +50,10 @@
     "addressLine1": "Calle Gral. Ros de Olano angle Calle Francisco Verdú, 30, 1er étage",
     "addressLine2": "03010 Alicante, Alicante, Espagne",
     "locationHint": "1er étage — murs et porte gris.",
-    "openMaps": "Ouvrir dans Google Maps"
+    "openMaps": "Ouvrir dans Google Maps",
+    "call": "Appeler",
+    "instagram": "Instagram",
+    "followInstagram": "Suivre"
   },
   "booking": {
     "title": "Réserver",
@@ -95,7 +98,8 @@
     "addressTitle": "Nous trouver",
     "address": "Calle Gral. Ros de Olano angle Calle Francisco Verdú, 30, 1er étage — 03010 Alicante",
     "addressHint": "1er étage, murs et porte gris.",
-    "openMaps": "Voir sur la carte"
+    "openMaps": "Voir sur la carte",
+    "instagram": "Instagram"
   },
   "admin": {
     "loginTitle": "Tableau de bord Ariely Nails",

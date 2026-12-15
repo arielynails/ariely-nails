@@ -1,9 +1,14 @@
 "use client";
 
+import { Instagram } from "lucide-react";
 import { useTranslations } from "next-intl";
+import {
+  INSTAGRAM_HANDLE,
+  INSTAGRAM_URL,
+  STUDIO_PHONE_DISPLAY,
+  STUDIO_WHATSAPP_URL,
+} from "@/lib/site-contact";
 import { STUDIO_MAPS_URL } from "@/lib/site-location";
-
-const WHATSAPP = "34603854786";
 
 export function SiteFooter() {
   const t = useTranslations("footer");
@@ -28,12 +33,21 @@ export function SiteFooter() {
           </div>
           <div className="flex flex-col gap-2 md:items-end md:text-right">
             <a
-              href={`https://wa.me/${WHATSAPP}`}
+              href={STUDIO_WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="font-medium text-pink-strong hover:underline"
             >
-              WhatsApp +34 603 854 786
+              WhatsApp {STUDIO_PHONE_DISPLAY}
+            </a>
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 font-medium text-pink-strong hover:underline md:justify-end"
+            >
+              <Instagram size={16} className="shrink-0" />
+              {t("instagram")} @{INSTAGRAM_HANDLE}
             </a>
             <p>
               © {year} Ariely Nails. {t("rights")}

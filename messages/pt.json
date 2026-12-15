@@ -50,7 +50,10 @@
     "addressLine1": "Calle Gral. Ros de Olano esq. Calle Francisco Verdú, 30, 1.º",
     "addressLine2": "03010 Alicante, Alicante, Espanha",
     "locationHint": "Piso 1 — paredes e porta cinzentas.",
-    "openMaps": "Abrir no Google Maps"
+    "openMaps": "Abrir no Google Maps",
+    "call": "Chamar",
+    "instagram": "Instagram",
+    "followInstagram": "Seguir"
   },
   "booking": {
     "title": "Agendar",
@@ -95,7 +98,8 @@
     "addressTitle": "Onde ficamos",
     "address": "Calle Gral. Ros de Olano esq. Calle Francisco Verdú, 30, 1.º — 03010 Alicante",
     "addressHint": "Piso 1, paredes e porta cinzentas.",
-    "openMaps": "Ver no mapa"
+    "openMaps": "Ver no mapa",
+    "instagram": "Instagram"
   },
   "admin": {
     "loginTitle": "Painel Ariely Nails",

@@ -50,7 +50,10 @@
     "addressLine1": "Calle Gral. Ros de Olano corner Calle Francisco Verdú, 30, 1st floor",
     "addressLine2": "03010 Alicante, Alicante, Spain",
     "locationHint": "1st floor — grey walls and grey door.",
-    "openMaps": "Open in Google Maps"
+    "openMaps": "Open in Google Maps",
+    "call": "Call",
+    "instagram": "Instagram",
+    "followInstagram": "Follow"
   },
   "booking": {
     "title": "Book",
@@ -95,7 +98,8 @@
     "addressTitle": "Find us",
     "address": "Calle Gral. Ros de Olano corner Calle Francisco Verdú, 30, 1st floor — 03010 Alicante",
     "addressHint": "1st floor, grey walls and grey door.",
-    "openMaps": "View on map"
+    "openMaps": "View on map",
+    "instagram": "Instagram"
   },
   "admin": {
     "loginTitle": "Ariely Nails dashboard",

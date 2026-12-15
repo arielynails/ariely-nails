@@ -50,7 +50,10 @@
     "addressLine1": "Calle Gral. Ros de Olano esq. Calle Francisco Verdú, 30, 1.º piso",
     "addressLine2": "03010 Alicante, Alicante, España",
     "locationHint": "Piso 1 — paredes y puerta grises.",
-    "openMaps": "Abrir en Google Maps"
+    "openMaps": "Abrir en Google Maps",
+    "call": "Llamar",
+    "instagram": "Instagram",
+    "followInstagram": "Seguir"
   },
   "booking": {
     "title": "Reservar",
@@ -95,7 +98,8 @@
     "addressTitle": "Dónde estamos",
     "address": "Calle Gral. Ros de Olano esq. Calle Francisco Verdú, 30, 1.º — 03010 Alicante",
     "addressHint": "Piso 1, paredes y puerta grises.",
-    "openMaps": "Ver en el mapa"
+    "openMaps": "Ver en el mapa",
+    "instagram": "Instagram"
   },
   "admin": {
     "loginTitle": "Panel Ariely Nails",
