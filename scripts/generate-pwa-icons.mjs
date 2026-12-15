@@ -3,8 +3,9 @@ import path from "node:path";
 import sharp from "sharp";
 
 const input = process.argv[2];
+const ogInput = process.argv[3] || input;
 if (!input) {
-  console.error("Usage: node scripts/generate-pwa-icons.mjs <source-image>");
+  console.error("Usage: node scripts/generate-pwa-icons.mjs <icons-source> [og-wide-source]");
   process.exit(1);
 }
 
@@ -24,22 +25,14 @@ async function square(size, outPath) {
 
 await sharp(input).jpeg({ quality: 92 }).toFile(path.join(publicPwa, "home-screen-bg.jpg"));
 
-const logo512 = await sharp(input)
-  .resize(520, 520, { fit: "cover", position: "centre" })
-  .png()
-  .toBuffer();
-
-await sharp({
-  create: {
-    width: 1200,
-    height: 630,
-    channels: 3,
-    background: { r: 244, g: 169, b: 197 },
-  },
-})
-  .composite([{ input: logo512, gravity: "centre" }])
+await sharp(ogInput)
+  .resize(1200, 630, { fit: "cover", position: "centre" })
   .jpeg({ quality: 90 })
   .toFile(path.join(process.cwd(), "public", "og-share.jpg"));
+
+await sharp(ogInput)
+  .jpeg({ quality: 92 })
+  .toFile(path.join(publicPwa, "og-share-source.jpg"));
 
 await square(512, path.join(publicIcons, "icon-512.png"));
 await square(192, path.join(publicIcons, "icon-192.png"));

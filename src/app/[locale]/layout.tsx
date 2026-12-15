@@ -44,7 +44,7 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: "meta" });
   const base = getSiteUrl();
   const pageUrl = locale === routing.defaultLocale ? base : `${base}/${locale}`;
-  const imageUrl = `${base}/og-share.jpg`;
+  const imageUrl = `${base}/og-share.jpg?v=2`;
 
   return {
     title: t("title"),
