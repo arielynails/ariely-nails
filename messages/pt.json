@@ -51,7 +51,8 @@
     "addressLine2": "03010 Alicante, Alicante, Espanha",
     "locationHint": "Piso 1 — paredes e porta cinzentas.",
     "openMaps": "Abrir no Google Maps",
-    "call": "Chamar",
+    "call": "Ligar",
+    "openWhatsApp": "Abrir WhatsApp",
     "instagram": "Instagram",
     "followInstagram": "Seguir"
   },

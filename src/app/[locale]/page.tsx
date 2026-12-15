@@ -72,6 +72,7 @@ async function HomeContent({ locale }: { locale: Locale }) {
           locationHint={t("about.locationHint")}
           openMapsLabel={t("about.openMaps")}
           callLabel={t("about.call")}
+          openWhatsAppLabel={t("about.openWhatsApp")}
           instagramLabel={t("about.instagram")}
           followInstagramLabel={t("about.followInstagram")}
         />
