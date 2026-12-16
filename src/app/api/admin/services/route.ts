@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isAdminAuthenticated } from "@/lib/admin/session";
+import { localizedFromPortuguese } from "@/lib/i18n/translate-localized";
 import { createAdminSupabase } from "@/lib/supabase/server";
 
 const localizedSchema = z.object({
@@ -76,20 +77,47 @@ export async function POST(request: Request) {
   if (!supabase) return NextResponse.json({ error: "supabase" }, { status: 503 });
 
   const json = await request.json();
-  const parsed = serviceSchema.safeParse(json);
-  if (!parsed.success) return NextResponse.json({ error: "invalid" }, { status: 400 });
+
+  let title;
+  if (typeof json.title_pt === "string") {
+    title = await localizedFromPortuguese(json.title_pt);
+  } else {
+    const parsed = serviceSchema.safeParse(json);
+    if (!parsed.success) return NextResponse.json({ error: "invalid" }, { status: 400 });
+    title = parsed.data.title;
+  }
+
+  const price_cents =
+    typeof json.price_cents === "number" ? json.price_cents : 1500;
+  const duration_minutes =
+    typeof json.duration_minutes === "number" ? json.duration_minutes : 180;
+
+  let wear_duration: Awaited<ReturnType<typeof localizedFromPortuguese>> | null = null;
+  if (json.wear_duration_pt === null) wear_duration = null;
+  else if (typeof json.wear_duration_pt === "string" && json.wear_duration_pt.trim()) {
+    wear_duration = await localizedFromPortuguese(json.wear_duration_pt);
+  } else if (json.wear_duration) {
+    const w = localizedSchema.safeParse(json.wear_duration);
+    if (w.success) wear_duration = w.data;
+  }
 
   const { data, error } = await supabase
     .from("services")
     .insert({
-      title: parsed.data.title,
-      price_cents: parsed.data.price_cents,
-      duration_minutes: parsed.data.duration_minutes ?? 180,
-      wear_duration: parsed.data.wear_duration ?? null,
-      maintenance_enabled: parsed.data.maintenance_enabled ?? false,
-      maintenance_price_cents: parsed.data.maintenance_price_cents ?? null,
-      maintenance_duration_minutes: parsed.data.maintenance_duration_minutes ?? null,
-      sort_order: parsed.data.sort_order ?? 0,
+      title,
+      price_cents,
+      duration_minutes,
+      wear_duration,
+      maintenance_enabled: Boolean(json.maintenance_enabled),
+      maintenance_price_cents:
+        typeof json.maintenance_price_cents === "number"
+          ? json.maintenance_price_cents
+          : null,
+      maintenance_duration_minutes:
+        typeof json.maintenance_duration_minutes === "number"
+          ? json.maintenance_duration_minutes
+          : null,
+      sort_order: typeof json.sort_order === "number" ? json.sort_order : 0,
     })
     .select("*")
     .single();
@@ -110,7 +138,9 @@ export async function PATCH(request: Request) {
   if (!id) return NextResponse.json({ error: "id" }, { status: 400 });
 
   const updates: Record<string, unknown> = { updated_at: new Date().toISOString() };
-  if (json.title) {
+  if (typeof json.title_pt === "string") {
+    updates.title = await localizedFromPortuguese(json.title_pt);
+  } else if (json.title) {
     const t = serviceSchema.shape.title.safeParse(json.title);
     if (t.success) updates.title = t.data;
   }
@@ -122,7 +152,12 @@ export async function PATCH(request: Request) {
     }
     updates.duration_minutes = d;
   }
-  if (json.wear_duration === null) updates.wear_duration = null;
+  if (json.wear_duration_pt === null) updates.wear_duration = null;
+  else if (typeof json.wear_duration_pt === "string") {
+    updates.wear_duration = json.wear_duration_pt.trim()
+      ? await localizedFromPortuguese(json.wear_duration_pt)
+      : null;
+  } else if (json.wear_duration === null) updates.wear_duration = null;
   else if (json.wear_duration) {
     const w = localizedSchema.safeParse(json.wear_duration);
     if (w.success) updates.wear_duration = w.data;

@@ -12,7 +12,7 @@ import {
   parseEuroInput,
   snapDurationMinutes,
 } from "@/lib/admin/field-format";
-import { localizedFromString, pickLocalized } from "@/lib/i18n/localized";
+import { pickLocalized } from "@/lib/i18n/localized";
 import { bookingOptionLabel } from "@/lib/service-options";
 import type { Service } from "@/lib/types";
 import type { LocalizedText } from "@/lib/types";
@@ -87,6 +87,7 @@ export function AdminDashboard() {
             maintenancePrice: t("maintenancePrice"),
             maintenanceDuration: t("maintenanceDuration"),
             durationHint: t("durationHint"),
+            serviceTranslateHint: t("serviceTranslateHint"),
             savedOk: t("savedOk"),
             saveError: t("saveError"),
             confirmDelete: t("confirmDeleteService"),
@@ -169,6 +170,7 @@ function ServicesTab({
     maintenancePrice: string;
     maintenanceDuration: string;
     durationHint: string;
+    serviceTranslateHint: string;
     savedOk: string;
     saveError: string;
     confirmDelete: string;
@@ -198,11 +200,14 @@ function ServicesTab({
   }, [load]);
 
   async function addService() {
-    const title = localizedFromString("Novo serviço");
     const res = await fetch("/api/admin/services", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, price_cents: 1500, duration_minutes: 180 }),
+      body: JSON.stringify({
+        title_pt: "Novo serviço",
+        price_cents: 1500,
+        duration_minutes: 180,
+      }),
     });
     if (!res.ok) {
       await alert(labels.saveError);
@@ -225,17 +230,16 @@ function ServicesTab({
     }
   ) {
     const price_cents = Math.round(payload.priceEuro * 100);
-    const title = localizedFromString(payload.name);
     const wearTrim = payload.wearDurationText.trim();
     const res = await fetch("/api/admin/services", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         id,
-        title,
+        title_pt: payload.name,
         price_cents,
         duration_minutes: payload.durationMinutes,
-        wear_duration: wearTrim ? localizedFromString(wearTrim) : null,
+        wear_duration_pt: wearTrim || null,
         maintenance_enabled: payload.maintenanceEnabled,
         maintenance_price_cents:
           payload.maintenanceEnabled && payload.maintenancePriceEuro != null
@@ -312,6 +316,7 @@ function ServiceEditor({
     maintenancePrice: string;
     maintenanceDuration: string;
     durationHint: string;
+    serviceTranslateHint: string;
   };
   onSave: (
     id: string,
@@ -410,6 +415,9 @@ function ServiceEditor({
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
+        <span className="text-xs leading-snug text-foreground/50">
+          {labels.serviceTranslateHint}
+        </span>
       </label>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <label className="grid gap-1 text-sm">
