@@ -94,6 +94,9 @@ export function AdminDashboard() {
             savedOk: t("savedOk"),
             saveError: t("saveError"),
             confirmDelete: t("confirmDeleteService"),
+            syncTranslations: t("syncTranslations"),
+            syncTranslationsHint: t("syncTranslationsHint"),
+            syncTranslationsDone: t("syncTranslationsDone"),
           }}
           onOffline={setOffline}
         />
@@ -180,10 +183,14 @@ function ServicesTab({
     savedOk: string;
     saveError: string;
     confirmDelete: string;
+    syncTranslations: string;
+    syncTranslationsHint: string;
+    syncTranslationsDone: string;
   };
   onOffline: (v: boolean) => void;
 }) {
   const { confirm, alert } = useSiteDialog();
+  const [syncing, setSyncing] = useState(false);
   const [services, setServices] = useState<ServiceRow[]>([]);
 
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -275,6 +282,32 @@ function ServicesTab({
     load();
   }
 
+  async function syncAllTranslations() {
+    setSyncing(true);
+    try {
+      const res = await fetch("/api/admin/sync-translations", { method: "POST" });
+      const data = (await res.json()) as {
+        services?: number;
+        polishes?: number;
+        portfolio?: number;
+        error?: string;
+      };
+      if (!res.ok) {
+        await alert(labels.saveError);
+        return;
+      }
+      await alert(
+        labels.syncTranslationsDone
+          .replace("{services}", String(data.services ?? 0))
+          .replace("{polishes}", String(data.polishes ?? 0))
+          .replace("{portfolio}", String(data.portfolio ?? 0))
+      );
+      await load();
+    } finally {
+      setSyncing(false);
+    }
+  }
+
   async function moveService(id: string, direction: -1 | 1) {
     const idx = services.findIndex((s) => s.id === id);
     const target = idx + direction;
@@ -304,7 +337,17 @@ function ServicesTab({
         >
           {labels.add}
         </button>
-        <p className="text-xs leading-snug text-foreground/50">{labels.serviceOrderHint}</p>
+        <button
+          type="button"
+          disabled={syncing}
+          onClick={() => void syncAllTranslations()}
+          className="w-fit rounded-xl border border-pink-muted bg-white px-4 py-2 text-sm font-medium disabled:opacity-50"
+        >
+          {labels.syncTranslations}
+        </button>
+        <p className="text-xs leading-snug text-foreground/50">
+          {labels.serviceOrderHint} {labels.syncTranslationsHint}
+        </p>
       </div>
       {loadError && (
         <p className="col-span-full text-sm text-red-600">{loadError}</p>

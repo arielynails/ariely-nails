@@ -59,7 +59,9 @@ export function BookingSection({ services }: { services: Service[] }) {
   const [phone, setPhone] = useState("");
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const sectionRef = useRef<HTMLDivElement>(null);
   const bookingPanelRef = useRef<HTMLDivElement>(null);
+  const [slotsEnabled, setSlotsEnabled] = useState(false);
 
   const today = startOfDay(new Date());
   const maxDate = addDays(today, BOOKING_HORIZON_DAYS);
@@ -85,8 +87,26 @@ export function BookingSection({ services }: { services: Service[] }) {
   }, [serviceOptionId]);
 
   useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setSlotsEnabled(true);
+      return;
+    }
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) setSlotsEnabled(true);
+      },
+      { rootMargin: "320px 0px" }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!slotsEnabled) return;
     void loadSlots();
-  }, [loadSlots]);
+  }, [slotsEnabled, loadSlots]);
 
   useEffect(() => {
     setSelectedDay(null);
@@ -187,7 +207,10 @@ export function BookingSection({ services }: { services: Service[] }) {
     format(parseISO(`${selectedDay}T12:00:00`), "EEEE, d MMMM", { locale: dfLocale });
 
   return (
-    <div className="grid w-full gap-6 lg:grid-cols-[minmax(0,25rem)_minmax(280px,22rem)] lg:items-start lg:justify-center lg:gap-10">
+    <div
+      ref={sectionRef}
+      className="grid w-full gap-6 lg:grid-cols-[minmax(0,25rem)_minmax(280px,22rem)] lg:items-start lg:justify-center lg:gap-10"
+    >
       <div className="mx-auto w-full max-w-md space-y-4 lg:mx-0 lg:max-w-none">
         <label className="grid gap-1.5 text-sm">
           <span className="font-medium text-foreground">{t("service")}</span>
@@ -241,7 +264,7 @@ export function BookingSection({ services }: { services: Service[] }) {
             ))}
           </div>
 
-          {loadingSlots ? (
+          {!slotsEnabled || loadingSlots ? (
             <p className="py-8 text-center text-xs text-foreground/50">{t("loading")}</p>
           ) : (
             <div className="grid grid-cols-7 gap-1">

@@ -34,7 +34,7 @@ export function PriceList({
         return (
           <li
             key={s.id}
-            className={`rounded-xl border border-pink-muted/80 bg-white/65 shadow-sm backdrop-blur-md sm:px-5 ${
+            className={`rounded-xl border border-pink-muted/80 bg-white/90 shadow-sm sm:px-5 ${
               compact ? "px-4 py-3" : "px-4 py-4"
             }`}
           >

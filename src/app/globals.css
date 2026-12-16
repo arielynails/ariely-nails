@@ -323,6 +323,32 @@ textarea {
   }
 }
 
+/* Menos animação no celular = rolagem mais fluida */
+@media (max-width: 767px) {
+  .site-bg-shimmer,
+  .site-bg-ring {
+    display: none;
+  }
+
+  .site-bg-bubble {
+    display: none;
+  }
+
+  .site-bg-sparkle {
+    animation: none;
+    opacity: 0.35;
+  }
+
+  .site-bg-mesh {
+    animation-duration: 36s;
+  }
+
+  .site-bg-orb {
+    animation-duration: 28s;
+    filter: blur(32px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-cta-shine::after {
     animation: none;
