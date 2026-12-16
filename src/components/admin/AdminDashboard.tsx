@@ -88,6 +88,9 @@ export function AdminDashboard() {
             maintenanceDuration: t("maintenanceDuration"),
             durationHint: t("durationHint"),
             serviceTranslateHint: t("serviceTranslateHint"),
+            serviceOrderHint: t("serviceOrderHint"),
+            moveUp: t("moveUp"),
+            moveDown: t("moveDown"),
             savedOk: t("savedOk"),
             saveError: t("saveError"),
             confirmDelete: t("confirmDeleteService"),
@@ -171,6 +174,9 @@ function ServicesTab({
     maintenanceDuration: string;
     durationHint: string;
     serviceTranslateHint: string;
+    serviceOrderHint: string;
+    moveUp: string;
+    moveDown: string;
     savedOk: string;
     saveError: string;
     confirmDelete: string;
@@ -269,28 +275,53 @@ function ServicesTab({
     load();
   }
 
+  async function moveService(id: string, direction: -1 | 1) {
+    const idx = services.findIndex((s) => s.id === id);
+    const target = idx + direction;
+    if (idx < 0 || target < 0 || target >= services.length) return;
+    const ids = services.map((s) => s.id);
+    const next = [...ids];
+    [next[idx], next[target]] = [next[target], next[idx]];
+    const res = await fetch("/api/admin/services/reorder", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids: next }),
+    });
+    if (!res.ok) {
+      await alert(labels.saveError);
+      return;
+    }
+    load();
+  }
+
   return (
     <div className="grid w-full gap-4 lg:grid-cols-2 xl:grid-cols-3">
-      <button
-        type="button"
-        onClick={addService}
-        className="col-span-full w-fit rounded-xl bg-pink-strong px-4 py-2 text-sm font-semibold text-white"
-      >
-        {labels.add}
-      </button>
+      <div className="col-span-full flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+        <button
+          type="button"
+          onClick={addService}
+          className="w-fit rounded-xl bg-pink-strong px-4 py-2 text-sm font-semibold text-white"
+        >
+          {labels.add}
+        </button>
+        <p className="text-xs leading-snug text-foreground/50">{labels.serviceOrderHint}</p>
+      </div>
       {loadError && (
         <p className="col-span-full text-sm text-red-600">{loadError}</p>
       )}
       {!loadError && services.length === 0 && (
         <p className="col-span-full text-sm text-foreground/55">Nenhum serviço cadastrado.</p>
       )}
-      {services.map((s) => (
+      {services.map((s, index) => (
         <ServiceEditor
           key={s.id}
           row={s}
           labels={labels}
           onSave={saveService}
           onDelete={deleteService}
+          canMoveUp={index > 0}
+          canMoveDown={index < services.length - 1}
+          onMove={(dir) => moveService(s.id, dir)}
         />
       ))}
     </div>
@@ -302,6 +333,9 @@ function ServiceEditor({
   labels,
   onSave,
   onDelete,
+  canMoveUp,
+  canMoveDown,
+  onMove,
 }: {
   row: ServiceRow;
   labels: {
@@ -317,7 +351,12 @@ function ServiceEditor({
     maintenanceDuration: string;
     durationHint: string;
     serviceTranslateHint: string;
+    moveUp: string;
+    moveDown: string;
   };
+  canMoveUp: boolean;
+  canMoveDown: boolean;
+  onMove: (direction: -1 | 1) => void;
   onSave: (
     id: string,
     payload: {
@@ -408,6 +447,24 @@ function ServiceEditor({
 
   return (
     <div className="rounded-xl border border-pink-muted bg-white/80 p-4 backdrop-blur-sm">
+      <div className="mb-3 flex flex-wrap gap-2">
+        <button
+          type="button"
+          disabled={!canMoveUp}
+          className="rounded-lg border border-pink-muted px-2.5 py-1 text-xs disabled:opacity-35"
+          onClick={() => onMove(-1)}
+        >
+          ↑ {labels.moveUp}
+        </button>
+        <button
+          type="button"
+          disabled={!canMoveDown}
+          className="rounded-lg border border-pink-muted px-2.5 py-1 text-xs disabled:opacity-35"
+          onClick={() => onMove(1)}
+        >
+          ↓ {labels.moveDown}
+        </button>
+      </div>
       <label className="grid gap-1 text-sm">
         <span className="font-medium">{labels.serviceName}</span>
         <input

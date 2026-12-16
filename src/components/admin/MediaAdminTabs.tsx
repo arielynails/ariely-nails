@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { useSiteDialog } from "@/components/SiteDialog";
-import { polishColorLabel } from "@/lib/i18n/localized";
+import { pickLocalized, polishColorLabel } from "@/lib/i18n/localized";
 import { storagePublicUrl } from "@/lib/storage-url";
 import type { LocalizedText } from "@/lib/types";
 
@@ -20,21 +20,51 @@ async function uploadFile(bucket: "portfolio" | "polishes", file: File) {
 function PortfolioRow({
   id,
   imagePath,
-  deleteLabel,
-  confirmDelete,
+  captionPt,
+  labels,
   onDeleted,
 }: {
   id: string;
   imagePath: string;
-  deleteLabel: string;
-  confirmDelete: string;
+  captionPt: string;
+  labels: {
+    delete: string;
+    save: string;
+    confirmDelete: string;
+    portfolioCaption: string;
+    mediaTranslateHint: string;
+    savedOk: string;
+    saveError: string;
+  };
   onDeleted: () => void;
 }) {
-  const { confirm } = useSiteDialog();
+  const { confirm, alert } = useSiteDialog();
   const src = storagePublicUrl(imagePath) ?? imagePath;
+  const [caption, setCaption] = useState(captionPt);
+
+  useEffect(() => {
+    setCaption(captionPt);
+  }, [captionPt]);
+
+  async function saveCaption() {
+    const res = await fetch("/api/admin/portfolio", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id,
+        caption_pt: caption.trim() || null,
+      }),
+    });
+    if (!res.ok) {
+      await alert(labels.saveError);
+      return;
+    }
+    await alert(labels.savedOk);
+    onDeleted();
+  }
 
   async function remove() {
-    if (!(await confirm(confirmDelete))) return;
+    if (!(await confirm(labels.confirmDelete))) return;
     await fetch("/api/admin/portfolio", {
       method: "DELETE",
       headers: { "Content-Type": "application/json" },
@@ -47,14 +77,32 @@ function PortfolioRow({
     <li className="flex flex-col gap-3 rounded-xl border border-pink-muted bg-white/80 p-3">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={src} alt="" className="aspect-[4/3] w-full rounded-lg object-cover" />
-      <span className="min-w-0 truncate text-xs text-foreground/60">{imagePath}</span>
-      <button
-        type="button"
-        className="w-full rounded-lg border border-red-200 px-3 py-1.5 text-xs text-red-600 hover:bg-red-50"
-        onClick={remove}
-      >
-        {deleteLabel}
-      </button>
+      <label className="grid gap-1 text-xs">
+        <span className="font-medium text-foreground">{labels.portfolioCaption}</span>
+        <input
+          className="rounded-lg border border-pink-muted px-2 py-1.5 text-sm"
+          value={caption}
+          onChange={(e) => setCaption(e.target.value)}
+          placeholder="Ex.: Alongamento nude com glitter"
+        />
+        <span className="text-[11px] leading-snug text-foreground/50">{labels.mediaTranslateHint}</span>
+      </label>
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          className="rounded-lg bg-pink-strong px-3 py-1.5 text-xs text-white"
+          onClick={saveCaption}
+        >
+          {labels.save}
+        </button>
+        <button
+          type="button"
+          className="rounded-lg border border-red-200 px-3 py-1.5 text-xs text-red-600 hover:bg-red-50"
+          onClick={remove}
+        >
+          {labels.delete}
+        </button>
+      </div>
     </li>
   );
 }
@@ -62,8 +110,11 @@ function PortfolioRow({
 export function PortfolioAdminTab({ onOffline }: { onOffline: (v: boolean) => void }) {
   const t = useTranslations("admin");
   const { alert } = useSiteDialog();
-  const [items, setItems] = useState<{ id: string; image_path: string }[]>([]);
+  const [items, setItems] = useState<
+    { id: string; image_path: string; caption: LocalizedText | null }[]
+  >([]);
   const [file, setFile] = useState<File | null>(null);
+  const [caption, setCaption] = useState("");
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -85,13 +136,17 @@ export function PortfolioAdminTab({ onOffline }: { onOffline: (v: boolean) => vo
       const res = await fetch("/api/admin/portfolio", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ image_path: path }),
+        body: JSON.stringify({
+          image_path: path,
+          caption_pt: caption.trim() || null,
+        }),
       });
       if (!res.ok) {
         await alert(t("saveError"));
         return;
       }
       setFile(null);
+      setCaption("");
       await alert(t("savedOk"));
       load();
     } finally {
@@ -102,6 +157,16 @@ export function PortfolioAdminTab({ onOffline }: { onOffline: (v: boolean) => vo
   return (
     <div className="grid w-full gap-4">
       <p className="text-sm text-foreground/70">{t("portfolio")}</p>
+      <label className="grid max-w-md gap-1 text-sm">
+        <span>{t("portfolioCaption")}</span>
+        <input
+          className="rounded-lg border border-pink-muted px-3 py-2"
+          value={caption}
+          onChange={(e) => setCaption(e.target.value)}
+          placeholder="Opcional — descreve o trabalho em português"
+        />
+        <span className="text-xs leading-snug text-foreground/50">{t("mediaTranslateHint")}</span>
+      </label>
       <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
       <button
         type="button"
@@ -117,8 +182,16 @@ export function PortfolioAdminTab({ onOffline }: { onOffline: (v: boolean) => vo
             key={i.id}
             id={i.id}
             imagePath={i.image_path}
-            deleteLabel={t("delete")}
-            confirmDelete={t("confirmDeletePhoto")}
+            captionPt={i.caption ? pickLocalized(i.caption, "pt") : ""}
+            labels={{
+              delete: t("delete"),
+              save: t("save"),
+              confirmDelete: t("confirmDeletePhoto"),
+              portfolioCaption: t("portfolioCaption"),
+              mediaTranslateHint: t("mediaTranslateHint"),
+              savedOk: t("savedOk"),
+              saveError: t("saveError"),
+            }}
             onDeleted={load}
           />
         ))}
@@ -164,7 +237,7 @@ export function PolishesAdminTab({ onOffline }: { onOffline: (v: boolean) => voi
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: colorName.trim(),
+          name_pt: colorName.trim(),
           polish_image_path: polish_path,
           nail_image_path: nail_path,
         }),
@@ -188,7 +261,7 @@ export function PolishesAdminTab({ onOffline }: { onOffline: (v: boolean) => voi
     const res = await fetch("/api/admin/polishes", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, name: name.trim() }),
+      body: JSON.stringify({ id, name_pt: name.trim() }),
     });
     if (!res.ok) {
       await alert(t("saveError"));
@@ -220,6 +293,7 @@ export function PolishesAdminTab({ onOffline }: { onOffline: (v: boolean) => voi
             value={colorName}
             onChange={(e) => setColorName(e.target.value)}
           />
+          <span className="text-xs leading-snug text-foreground/50">{t("mediaTranslateHint")}</span>
         </label>
         <label className="mb-2 block text-sm">
           {t("polishBottle")}
@@ -260,7 +334,12 @@ export function PolishesAdminTab({ onOffline }: { onOffline: (v: boolean) => voi
             item={item}
             onSave={saveName}
             onDelete={remove}
-            labels={{ save: t("save"), delete: t("delete"), colorName: t("colorName") }}
+            labels={{
+              save: t("save"),
+              delete: t("delete"),
+              colorName: t("colorName"),
+              mediaTranslateHint: t("mediaTranslateHint"),
+            }}
           />
         ))}
       </div>
@@ -277,7 +356,7 @@ function PolishRowEditor({
   item: PolishRow;
   onSave: (id: string, name: string) => void;
   onDelete: (id: string) => void;
-  labels: { save: string; delete: string; colorName: string };
+  labels: { save: string; delete: string; colorName: string; mediaTranslateHint: string };
 }) {
   const [name, setName] = useState(() => polishColorLabel(item.name, "pt"));
 
@@ -294,6 +373,7 @@ function PolishRowEditor({
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
+        <span className="text-xs leading-snug text-foreground/50">{labels.mediaTranslateHint}</span>
       </label>
       <div className="mt-3 flex flex-wrap gap-2">
         <button

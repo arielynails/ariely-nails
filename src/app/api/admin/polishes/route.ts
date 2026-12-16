@@ -1,15 +1,22 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
 import { isAdminAuthenticated } from "@/lib/admin/session";
 import { localizedFromString } from "@/lib/i18n/localized";
+import { localizedFromPortuguese } from "@/lib/i18n/translate-localized";
 import { createAdminSupabase } from "@/lib/supabase/server";
+import type { LocalizedText } from "@/lib/types";
 
-function parseColorName(body: unknown): { ok: true; name: ReturnType<typeof localizedFromString> } | { ok: false } {
-  if (typeof body === "string" && body.trim()) {
-    return { ok: true, name: localizedFromString(body) };
+async function resolveColorName(
+  body: Record<string, unknown>
+): Promise<{ ok: true; name: LocalizedText } | { ok: false }> {
+  if (typeof body.name_pt === "string" && body.name_pt.trim()) {
+    return { ok: true, name: await localizedFromPortuguese(body.name_pt) };
   }
-  if (body && typeof body === "object" && "pt" in body) {
-    return { ok: true, name: body as ReturnType<typeof localizedFromString> };
+  const raw = body.name;
+  if (typeof raw === "string" && raw.trim()) {
+    return { ok: true, name: localizedFromString(raw) };
+  }
+  if (raw && typeof raw === "object" && "pt" in raw) {
+    return { ok: true, name: raw as LocalizedText };
   }
   return { ok: false };
 }
@@ -36,12 +43,25 @@ export async function POST(request: Request) {
   if (!supabase) return NextResponse.json({ error: "supabase" }, { status: 503 });
 
   const body = await request.json();
-  const parsed = parseColorName(body.name);
+  const parsed = await resolveColorName(body);
   if (!parsed.ok || !parsed.name.pt.trim()) {
     return NextResponse.json({ error: "name" }, { status: 400 });
   }
   if (!body.polish_image_path || !body.nail_image_path) {
     return NextResponse.json({ error: "images" }, { status: 400 });
+  }
+
+  let nextSort = 0;
+  if (typeof body.sort_order === "number") {
+    nextSort = body.sort_order;
+  } else {
+    const { data: last } = await supabase
+      .from("polish_colors")
+      .select("sort_order")
+      .order("sort_order", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    nextSort = (last?.sort_order ?? -1) + 1;
   }
 
   const { data, error } = await supabase
@@ -50,7 +70,7 @@ export async function POST(request: Request) {
       name: parsed.name,
       polish_image_path: body.polish_image_path,
       nail_image_path: body.nail_image_path,
-      sort_order: body.sort_order ?? 0,
+      sort_order: nextSort,
     })
     .select("*")
     .single();
@@ -71,8 +91,8 @@ export async function PATCH(request: Request) {
   if (!id) return NextResponse.json({ error: "id" }, { status: 400 });
 
   const updates: Record<string, unknown> = {};
-  if (body.name !== undefined) {
-    const parsed = parseColorName(body.name);
+  if (body.name_pt !== undefined || body.name !== undefined) {
+    const parsed = await resolveColorName(body);
     if (!parsed.ok) return NextResponse.json({ error: "name" }, { status: 400 });
     updates.name = parsed.name;
   }

@@ -101,6 +101,19 @@ export async function POST(request: Request) {
     if (w.success) wear_duration = w.data;
   }
 
+  let nextSort = 0;
+  if (typeof json.sort_order === "number") {
+    nextSort = json.sort_order;
+  } else {
+    const { data: last } = await supabase
+      .from("services")
+      .select("sort_order")
+      .order("sort_order", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    nextSort = (last?.sort_order ?? -1) + 1;
+  }
+
   const { data, error } = await supabase
     .from("services")
     .insert({
@@ -117,7 +130,7 @@ export async function POST(request: Request) {
         typeof json.maintenance_duration_minutes === "number"
           ? json.maintenance_duration_minutes
           : null,
-      sort_order: typeof json.sort_order === "number" ? json.sort_order : 0,
+      sort_order: nextSort,
     })
     .select("*")
     .single();
@@ -178,6 +191,7 @@ export async function PATCH(request: Request) {
     updates.maintenance_duration_minutes = d;
   }
   if (typeof json.is_active === "boolean") updates.is_active = json.is_active;
+  if (typeof json.sort_order === "number") updates.sort_order = json.sort_order;
 
   const { data, error } = await supabase
     .from("services")

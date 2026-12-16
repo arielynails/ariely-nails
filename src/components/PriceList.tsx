@@ -21,7 +21,7 @@ export function PriceList({
   maintenanceLabel: string;
 }) {
   return (
-    <ul className="grid gap-3 sm:grid-cols-2">
+    <ul className="grid items-start gap-3 sm:grid-cols-2">
       {services.map((s) => {
         const wear = pickWearDuration(s.wear_duration, locale);
         const sessionDuration = formatDurationMinutes(s.duration_minutes ?? 180, locale);
@@ -29,18 +29,21 @@ export function PriceList({
           s.maintenance_enabled &&
           s.maintenance_price_cents != null &&
           s.maintenance_duration_minutes != null;
+        const compact = !wear && !hasMaint;
 
         return (
           <li
             key={s.id}
-            className="rounded-xl border border-pink-muted/80 bg-white/65 px-4 py-4 shadow-sm backdrop-blur-md sm:px-5"
+            className={`rounded-xl border border-pink-muted/80 bg-white/65 shadow-sm backdrop-blur-md sm:px-5 ${
+              compact ? "px-4 py-3" : "px-4 py-4"
+            }`}
           >
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
                 <p className="text-base font-medium leading-snug">
                   {pickLocalized(s.title, locale)}
                 </p>
-                <p className="mt-2 text-sm leading-relaxed text-foreground/70">
+                <p className={`text-sm leading-relaxed text-foreground/70 ${compact ? "mt-1" : "mt-2"}`}>
                   {sessionDurationLabel}: {sessionDuration}
                   {wear ? (
                     <>
